@@ -38,6 +38,9 @@ Pracownik salonu.
 * Id
 * FirstName
 * LastName
+* Email
+* Phone
+* Address
 * Position
 * Description
 * ImagePath

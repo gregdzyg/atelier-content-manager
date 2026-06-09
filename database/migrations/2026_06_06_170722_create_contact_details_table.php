@@ -13,6 +13,15 @@ return new class extends Migration
     {
         Schema::create('contact_details', function (Blueprint $table) {
             $table->id();
+            $table->string('phone');
+            $table->string('email')->unique();
+            $table->string('address');
+            $table->string('instagram_url')->nullable();
+            $table->string('facebook_url')->nullable();
+            $table->string('tiktok_url')->nullable();
+            $table->string('google_maps_url')->nullable();
+            $table->text('opening_hours');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

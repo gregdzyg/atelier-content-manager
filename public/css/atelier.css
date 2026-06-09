@@ -1,0 +1,68 @@
+:root {
+    --atelier-bg: #f8f3ef;
+    --atelier-card: #ffffff;
+    --atelier-text: #3b2f2f;
+    --atelier-muted: #7b6f6a;
+    --atelier-accent: #b78b76;
+    --atelier-accent-dark: #8f6654;
+    --atelier-border: #eadfd8;
+}
+
+body {
+    background: var(--atelier-bg);
+    color: var(--atelier-text);
+    font-family: Arial, sans-serif;
+}
+
+.atelier-navbar {
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom: 1px solid var(--atelier-border);
+}
+
+.atelier-logo {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--atelier-text);
+}
+
+.nav-link {
+    color: var(--atelier-muted);
+    font-weight: 500;
+}
+
+.nav-link:hover {
+    color: var(--atelier-accent-dark);
+}
+
+.atelier-section {
+    padding: 80px 0;
+}
+
+.atelier-card {
+    background: var(--atelier-card);
+    border: 1px solid var(--atelier-border);
+    border-radius: 24px;
+    padding: 32px;
+    box-shadow: 0 18px 45px rgba(80, 55, 45, 0.08);
+}
+
+.atelier-btn {
+    background: var(--atelier-accent);
+    color: #fff;
+    border-radius: 999px;
+    padding: 12px 28px;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.atelier-btn:hover {
+    background: var(--atelier-accent-dark);
+    color: #fff;
+}
+
+.atelier-footer {
+    background: #fff;
+    border-top: 1px solid var(--atelier-border);
+    padding: 32px 0;
+    color: var(--atelier-muted);
+}
