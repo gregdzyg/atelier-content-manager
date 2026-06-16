@@ -6,5 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class GalleryItem extends Model
 {
-    //
+
+    protected $fillable = [
+    'title',
+    'description',
+    'image_path',
+    'display_order',
+    'is_active'
+    ];
 }

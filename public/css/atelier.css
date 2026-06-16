@@ -66,3 +66,115 @@ body {
     padding: 32px 0;
     color: var(--atelier-muted);
 }
+
+.admin-body {
+    background: #f4f6f8;
+    color: #263238;
+}
+
+.admin-layout {
+    min-height: 100vh;
+    display: flex;
+}
+
+.admin-sidebar {
+    width: 270px;
+    background: linear-gradient(180deg, #1f2933 0%, #111827 100%);
+    color: #fff;
+    padding: 28px 20px;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+}
+
+.admin-logo {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin-bottom: 36px;
+}
+
+.admin-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.admin-menu a {
+    color: #cbd5e1;
+    text-decoration: none;
+    padding: 12px 14px;
+    border-radius: 12px;
+    transition: 0.2s ease;
+}
+
+.admin-menu a:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+}
+
+.admin-content {
+    margin-left: 270px;
+    width: calc(100% - 270px);
+    padding: 32px;
+}
+
+.admin-topbar {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 28px 32px;
+    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.06);
+    margin-bottom: 28px;
+}
+
+.admin-page-title {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.admin-page-subtitle {
+    margin: 6px 0 0;
+    color: #6b7280;
+}
+
+.admin-panel {
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 28px;
+    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.06);
+}
+
+.admin-table {
+    border-collapse: separate;
+    border-spacing: 0 10px;
+}
+
+.admin-table thead th {
+    color: #6b7280;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    border: none;
+}
+
+.admin-table tbody tr {
+    background: #f9fafb;
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.04);
+}
+
+.admin-table tbody td {
+    padding: 16px;
+    border-top: 1px solid #eef2f7;
+    border-bottom: 1px solid #eef2f7;
+}
+
+.admin-table tbody td:first-child {
+    border-left: 1px solid #eef2f7;
+    border-radius: 14px 0 0 14px;
+}
+
+.admin-table tbody td:last-child {
+    border-right: 1px solid #eef2f7;
+    border-radius: 0 14px 14px 0;
+}
