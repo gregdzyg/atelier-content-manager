@@ -13,6 +13,18 @@
         </a>
     </div>
 
+    <form method="GET" action="{{ route('admin.employees.index') }}" class="mb-3">
+        <div class="input-group">
+            <input type="text"
+                   name="search"
+                   class="form-control"
+                   value="{{ $search }}"
+                   placeholder="Szukaj po telefonie, emailu lub adresie">
+            <button type="submit" class="btn btn-primary">Szukaj</button>
+            <a href="{{ route('admin.employees.index') }}" class="btn btn-secondary">Wyczyść</a>
+        </div>
+    </form>
+
     <table class="table admin-table">
         <thead>
             <tr>

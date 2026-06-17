@@ -6,5 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class News extends Model
 {
-    //
+    protected $fillable = [
+        'image_path',
+        'title',
+        'content',
+        'is_published',
+        'is_active',
+    ];
 }

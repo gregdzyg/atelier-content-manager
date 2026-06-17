@@ -63,7 +63,7 @@ class EmployeeController extends Controller
 
     public function details(int $id)
     {
-        $employee = Employee::with('services')->findOrFail($id);
+        $employee = Employee::with('employeeServices.service')->findOrFail($id);
 
         return view('admin.employees.details', [
             'employee' => $employee,

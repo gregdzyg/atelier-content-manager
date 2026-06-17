@@ -25,6 +25,10 @@ class Employee extends Model
 
     public function employeeServices()
     {
-        return $this->hasMany(EmployeeService::class);
+        return $this->hasMany(EmployeeService::class)
+            ->where('is_active', true)
+            ->whereHas('service', function ($query) {
+                $query->where('is_active', true);
+            });
     }
 }

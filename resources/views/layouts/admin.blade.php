@@ -17,13 +17,14 @@
         </div>
 
         <nav class="admin-menu">
-            <a href="/admin/dashboard">Dashboard</a>
-            <a href="/admin/employees">Pracownicy</a>
-            <a href="/admin/service-categories">Kategorie usług</a>
-            <a href="/admin/services">Usługi</a>
-            <a href="/admin/gallery-items">Galeria</a>
-            <a href="/admin/news">Aktualności</a>
-            <a href="/admin/contact-details">Kontakt</a>
+            <a href="{{ route('admin.dashboard') }}">Dashboard</a>
+            <a href="{{ route('admin.employees.index') }}">Pracownicy</a>
+            <a href="{{ route('admin.service-categories.index') }}">Kategorie usług</a>
+            <a href="{{ route('admin.services.index') }}">Usługi</a>
+            <a href="{{ route('admin.employee-services.index') }}">Przypisania usług</a>
+            <a href="{{ route('admin.gallery-items.index') }}">Galeria</a>
+            <a href="{{ route('admin.news.index') }}">Aktualności</a>
+            <a href="{{ route('admin.contact-details.index') }}">Kontakt</a>
             <a href="/">Strona publiczna</a>
         </nav>
     </aside>
