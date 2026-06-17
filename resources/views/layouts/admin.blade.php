@@ -30,11 +30,27 @@
     </aside>
 
     <main class="admin-content">
-        <div class="admin-topbar">
+        <div class="admin-topbar d-flex justify-content-between align-items-center">
             <div>
                 <h1 class="admin-page-title">@yield('title', 'Panel administracyjny')</h1>
                 <p class="admin-page-subtitle">Zarządzanie treściami strony salonu</p>
             </div>
+
+         @auth
+             <div class="d-flex align-items-center gap-3">
+                    <span class="text-muted">
+                        Zalogowano jako: <strong>{{ Auth::user()->name }}</strong>
+                    </span>
+
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            Wyloguj
+                        </button>
+                    </form>
+                </div>
+         @endauth
         </div>
 
         <section class="admin-panel">

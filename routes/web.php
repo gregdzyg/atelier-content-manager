@@ -1,13 +1,15 @@
 <?php
-use App\Http\Controllers\HomeController;
+
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AboutController;
-use App\Http\Controllers\OfferController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsController;
-use App\Http\Controllers\ContactController;
-use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\OfferController;
 use App\Http\Controllers\Admin\ContactDetailController as AdminContactDetailController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\EmployeeController as AdminEmployeeController;
 use App\Http\Controllers\Admin\EmployeeServiceController as AdminEmployeeServiceController;
 use App\Http\Controllers\Admin\GalleryItemController as AdminGalleryItemController;
@@ -16,9 +18,34 @@ use App\Http\Controllers\Admin\ServiceCategoryController as AdminServiceCategory
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Auth
+|--------------------------------------------------------------------------
+*/
 
-Route::get('/admin/dashboard', [DashboardController::class, 'index'])
-    ->name('admin.dashboard');
+Route::get('/register', [AuthController::class, 'showRegisterForm'])
+    ->name('register');
+
+Route::post('/register', [AuthController::class, 'register'])
+    ->name('register.store');
+
+Route::get('/login', [AuthController::class, 'showLoginForm'])
+    ->name('login');
+
+Route::post('/login', [AuthController::class, 'login'])
+    ->name('login.store');
+
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| Public pages
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/', [HomeController::class, 'index']);
 
 Route::get('/about', [AboutController::class, 'index']);
 
@@ -32,153 +59,164 @@ Route::get('/gallery', [GalleryController::class, 'index']);
 
 Route::get('/employees', [EmployeeController::class, 'index']);
 
-Route::get('/', [HomeController::class, 'index']);
+/*
+|--------------------------------------------------------------------------
+| Admin CMS
+|--------------------------------------------------------------------------
+*/
 
-Route::get('/admin/employees', [AdminEmployeeController::class, 'index'])
-    ->name('admin.employees.index');
+Route::middleware('auth')
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
 
-Route::get('/admin/employees/{id}/edit', [AdminEmployeeController::class, 'edit'])
-    ->name('admin.employees.edit');
+        Route::get('/dashboard', [DashboardController::class, 'index'])
+            ->name('dashboard');
 
-Route::put('/admin/employees/{id}', [AdminEmployeeController::class, 'update'])
-    ->name('admin.employees.update');
+        Route::get('/employees', [AdminEmployeeController::class, 'index'])
+            ->name('employees.index');
 
-Route::get('/admin/employees/create',
-    [AdminEmployeeController::class, 'create'])
-    ->name('admin.employees.create');
+        Route::get('/employees/create', [AdminEmployeeController::class, 'create'])
+            ->name('employees.create');
 
-Route::post('/admin/employees',
-    [AdminEmployeeController::class, 'store'])
-    ->name('admin.employees.store');
+        Route::post('/employees', [AdminEmployeeController::class, 'store'])
+            ->name('employees.store');
 
-Route::get('/admin/employees/{id}', [AdminEmployeeController::class, 'details'])
-    ->name('admin.employees.details');
+        Route::get('/employees/{id}/edit', [AdminEmployeeController::class, 'edit'])
+            ->name('employees.edit');
 
-Route::get('/admin/employees/{id}/deactivate', [AdminEmployeeController::class, 'deactivate'])
-    ->name('admin.employees.deactivate');
+        Route::put('/employees/{id}', [AdminEmployeeController::class, 'update'])
+            ->name('employees.update');
 
-Route::get('/admin/service-categories', [AdminServiceCategoryController::class, 'index'])
-    ->name('admin.service-categories.index');
+        Route::get('/employees/{id}/deactivate', [AdminEmployeeController::class, 'deactivate'])
+            ->name('employees.deactivate');
 
-Route::get('/admin/service-categories/create', [AdminServiceCategoryController::class, 'create'])
-    ->name('admin.service-categories.create');
+        Route::get('/employees/{id}', [AdminEmployeeController::class, 'details'])
+            ->name('employees.details');
 
-Route::post('/admin/service-categories', [AdminServiceCategoryController::class, 'store'])
-    ->name('admin.service-categories.store');
+        Route::get('/service-categories', [AdminServiceCategoryController::class, 'index'])
+            ->name('service-categories.index');
 
-Route::get('/admin/service-categories/{id}/edit', [AdminServiceCategoryController::class, 'edit'])
-    ->name('admin.service-categories.edit');
+        Route::get('/service-categories/create', [AdminServiceCategoryController::class, 'create'])
+            ->name('service-categories.create');
 
-Route::put('/admin/service-categories/{id}', [AdminServiceCategoryController::class, 'update'])
-    ->name('admin.service-categories.update');
+        Route::post('/service-categories', [AdminServiceCategoryController::class, 'store'])
+            ->name('service-categories.store');
 
-Route::get('/admin/service-categories/{id}/deactivate', [AdminServiceCategoryController::class, 'deactivate'])
-    ->name('admin.service-categories.deactivate');
+        Route::get('/service-categories/{id}/edit', [AdminServiceCategoryController::class, 'edit'])
+            ->name('service-categories.edit');
 
-Route::get('/admin/service-categories/{id}', [AdminServiceCategoryController::class, 'details'])
-    ->name('admin.service-categories.details');
+        Route::put('/service-categories/{id}', [AdminServiceCategoryController::class, 'update'])
+            ->name('service-categories.update');
 
-Route::get('/admin/services', [AdminServiceController::class, 'index'])
-    ->name('admin.services.index');
+        Route::get('/service-categories/{id}/deactivate', [AdminServiceCategoryController::class, 'deactivate'])
+            ->name('service-categories.deactivate');
 
-Route::get('/admin/services/create', [AdminServiceController::class, 'create'])
-    ->name('admin.services.create');
+        Route::get('/service-categories/{id}', [AdminServiceCategoryController::class, 'details'])
+            ->name('service-categories.details');
 
-Route::post('/admin/services', [AdminServiceController::class, 'store'])
-    ->name('admin.services.store');
+        Route::get('/services', [AdminServiceController::class, 'index'])
+            ->name('services.index');
 
-Route::get('/admin/services/{id}/edit', [AdminServiceController::class, 'edit'])
-    ->name('admin.services.edit');
+        Route::get('/services/create', [AdminServiceController::class, 'create'])
+            ->name('services.create');
 
-Route::put('/admin/services/{id}', [AdminServiceController::class, 'update'])
-    ->name('admin.services.update');
+        Route::post('/services', [AdminServiceController::class, 'store'])
+            ->name('services.store');
 
-Route::get('/admin/services/{id}/deactivate', [AdminServiceController::class, 'deactivate'])
-    ->name('admin.services.deactivate');
+        Route::get('/services/{id}/edit', [AdminServiceController::class, 'edit'])
+            ->name('services.edit');
 
-Route::get('/admin/services/{id}', [AdminServiceController::class, 'details'])
-    ->name('admin.services.details');
+        Route::put('/services/{id}', [AdminServiceController::class, 'update'])
+            ->name('services.update');
 
-Route::get('/admin/gallery-items', [AdminGalleryItemController::class, 'index'])
-    ->name('admin.gallery-items.index');
+        Route::get('/services/{id}/deactivate', [AdminServiceController::class, 'deactivate'])
+            ->name('services.deactivate');
 
-Route::get('/admin/gallery-items/create', [AdminGalleryItemController::class, 'create'])
-    ->name('admin.gallery-items.create');
+        Route::get('/services/{id}', [AdminServiceController::class, 'details'])
+            ->name('services.details');
 
-Route::post('/admin/gallery-items', [AdminGalleryItemController::class, 'store'])
-    ->name('admin.gallery-items.store');
+        Route::get('/gallery-items', [AdminGalleryItemController::class, 'index'])
+            ->name('gallery-items.index');
 
-Route::get('/admin/gallery-items/{id}/edit', [AdminGalleryItemController::class, 'edit'])
-    ->name('admin.gallery-items.edit');
+        Route::get('/gallery-items/create', [AdminGalleryItemController::class, 'create'])
+            ->name('gallery-items.create');
 
-Route::put('/admin/gallery-items/{id}', [AdminGalleryItemController::class, 'update'])
-    ->name('admin.gallery-items.update');
+        Route::post('/gallery-items', [AdminGalleryItemController::class, 'store'])
+            ->name('gallery-items.store');
 
-Route::get('/admin/gallery-items/{id}/deactivate', [AdminGalleryItemController::class, 'deactivate'])
-    ->name('admin.gallery-items.deactivate');
+        Route::get('/gallery-items/{id}/edit', [AdminGalleryItemController::class, 'edit'])
+            ->name('gallery-items.edit');
 
-Route::get('/admin/gallery-items/{id}', [AdminGalleryItemController::class, 'details'])
-    ->name('admin.gallery-items.details');
+        Route::put('/gallery-items/{id}', [AdminGalleryItemController::class, 'update'])
+            ->name('gallery-items.update');
 
-Route::get('/admin/contact-details', [AdminContactDetailController::class, 'index'])
-    ->name('admin.contact-details.index');
+        Route::get('/gallery-items/{id}/deactivate', [AdminGalleryItemController::class, 'deactivate'])
+            ->name('gallery-items.deactivate');
 
-Route::get('/admin/contact-details/create', [AdminContactDetailController::class, 'create'])
-    ->name('admin.contact-details.create');
+        Route::get('/gallery-items/{id}', [AdminGalleryItemController::class, 'details'])
+            ->name('gallery-items.details');
 
-Route::post('/admin/contact-details', [AdminContactDetailController::class, 'store'])
-    ->name('admin.contact-details.store');
+        Route::get('/contact-details', [AdminContactDetailController::class, 'index'])
+            ->name('contact-details.index');
 
-Route::get('/admin/contact-details/{id}/edit', [AdminContactDetailController::class, 'edit'])
-    ->name('admin.contact-details.edit');
+        Route::get('/contact-details/create', [AdminContactDetailController::class, 'create'])
+            ->name('contact-details.create');
 
-Route::put('/admin/contact-details/{id}', [AdminContactDetailController::class, 'update'])
-    ->name('admin.contact-details.update');
+        Route::post('/contact-details', [AdminContactDetailController::class, 'store'])
+            ->name('contact-details.store');
 
-Route::get('/admin/contact-details/{id}/deactivate', [AdminContactDetailController::class, 'deactivate'])
-    ->name('admin.contact-details.deactivate');
+        Route::get('/contact-details/{id}/edit', [AdminContactDetailController::class, 'edit'])
+            ->name('contact-details.edit');
 
-Route::get('/admin/contact-details/{id}', [AdminContactDetailController::class, 'details'])
-    ->name('admin.contact-details.details');
+        Route::put('/contact-details/{id}', [AdminContactDetailController::class, 'update'])
+            ->name('contact-details.update');
 
-Route::get('/admin/news', [AdminNewsController::class, 'index'])
-    ->name('admin.news.index');
+        Route::get('/contact-details/{id}/deactivate', [AdminContactDetailController::class, 'deactivate'])
+            ->name('contact-details.deactivate');
 
-Route::get('/admin/news/create', [AdminNewsController::class, 'create'])
-    ->name('admin.news.create');
+        Route::get('/contact-details/{id}', [AdminContactDetailController::class, 'details'])
+            ->name('contact-details.details');
 
-Route::post('/admin/news', [AdminNewsController::class, 'store'])
-    ->name('admin.news.store');
+        Route::get('/news', [AdminNewsController::class, 'index'])
+            ->name('news.index');
 
-Route::get('/admin/news/{id}/edit', [AdminNewsController::class, 'edit'])
-    ->name('admin.news.edit');
+        Route::get('/news/create', [AdminNewsController::class, 'create'])
+            ->name('news.create');
 
-Route::put('/admin/news/{id}', [AdminNewsController::class, 'update'])
-    ->name('admin.news.update');
+        Route::post('/news', [AdminNewsController::class, 'store'])
+            ->name('news.store');
 
-Route::get('/admin/news/{id}/deactivate', [AdminNewsController::class, 'deactivate'])
-    ->name('admin.news.deactivate');
+        Route::get('/news/{id}/edit', [AdminNewsController::class, 'edit'])
+            ->name('news.edit');
 
-Route::get('/admin/news/{id}', [AdminNewsController::class, 'details'])
-    ->name('admin.news.details');
+        Route::put('/news/{id}', [AdminNewsController::class, 'update'])
+            ->name('news.update');
 
-Route::get('/admin/employee-services', [AdminEmployeeServiceController::class, 'index'])
-    ->name('admin.employee-services.index');
+        Route::get('/news/{id}/deactivate', [AdminNewsController::class, 'deactivate'])
+            ->name('news.deactivate');
 
-Route::get('/admin/employee-services/create', [AdminEmployeeServiceController::class, 'create'])
-    ->name('admin.employee-services.create');
+        Route::get('/news/{id}', [AdminNewsController::class, 'details'])
+            ->name('news.details');
 
-Route::post('/admin/employee-services', [AdminEmployeeServiceController::class, 'store'])
-    ->name('admin.employee-services.store');
+        Route::get('/employee-services', [AdminEmployeeServiceController::class, 'index'])
+            ->name('employee-services.index');
 
-Route::get('/admin/employee-services/{id}/edit', [AdminEmployeeServiceController::class, 'edit'])
-    ->name('admin.employee-services.edit');
+        Route::get('/employee-services/create', [AdminEmployeeServiceController::class, 'create'])
+            ->name('employee-services.create');
 
-Route::put('/admin/employee-services/{id}', [AdminEmployeeServiceController::class, 'update'])
-    ->name('admin.employee-services.update');
+        Route::post('/employee-services', [AdminEmployeeServiceController::class, 'store'])
+            ->name('employee-services.store');
 
-Route::get('/admin/employee-services/{id}/deactivate', [AdminEmployeeServiceController::class, 'deactivate'])
-    ->name('admin.employee-services.deactivate');
+        Route::get('/employee-services/{id}/edit', [AdminEmployeeServiceController::class, 'edit'])
+            ->name('employee-services.edit');
 
-Route::get('/admin/employee-services/{id}', [AdminEmployeeServiceController::class, 'details'])
-    ->name('admin.employee-services.details');
+        Route::put('/employee-services/{id}', [AdminEmployeeServiceController::class, 'update'])
+            ->name('employee-services.update');
+
+        Route::get('/employee-services/{id}/deactivate', [AdminEmployeeServiceController::class, 'deactivate'])
+            ->name('employee-services.deactivate');
+
+        Route::get('/employee-services/{id}', [AdminEmployeeServiceController::class, 'details'])
+            ->name('employee-services.details');
+    });
