@@ -1,18 +1,5 @@
 # Atelier Content Manager - Model Domenowy
 
-## Opis
-
-Atelier Content Manager jest systemem CMS przeznaczonym do zarządzania treściami publicznej strony internetowej salonu kosmetycznego.
-
-System składa się z:
-
-* publicznej części serwisu prezentującej ofertę salonu,
-* panelu administracyjnego umożliwiającego zarządzanie treścią.
-
----
-
-# Encje
-
 ## User
 
 Użytkownik panelu administracyjnego.
@@ -23,7 +10,6 @@ Użytkownik panelu administracyjnego.
 * Name
 * Email
 * Password
-* IsActive
 * CreatedAt
 * UpdatedAt
 
@@ -88,13 +74,14 @@ Usługa oferowana przez salon.
 
 ## EmployeeService
 
-Tabela realizująca relację wiele-do-wielu pomiędzy pracownikami i usługami.
+Relacja wiele-do-wielu pomiędzy pracownikami i usługami.
 
 ### Pola
 
 * Id
 * EmployeeId
 * ServiceId
+* Notes
 * IsActive
 * CreatedAt
 * UpdatedAt
@@ -127,15 +114,13 @@ Aktualność publikowana na stronie.
 * Id
 * Title
 * Content
-* PublishedAt
-* IsPublished
 * IsActive
 * CreatedAt
 * UpdatedAt
 
 ---
 
-## ContactDetails
+## ContactDetail
 
 Dane kontaktowe salonu.
 
@@ -161,13 +146,14 @@ Dane kontaktowe salonu.
 ServiceCategory (1) ---> (*) Service
 
 Employee (*) ---> (*) Service
-realizowane przez EmployeeService
+
+Relacja realizowana przez tabelę EmployeeService.
 
 ---
 
 # Uwagi projektowe
 
-* Operacja DELETE będzie realizowana jako dezaktywacja rekordu przy użyciu pola IsActive.
-* Publiczna część serwisu będzie odczytywać dane z bazy danych.
-* Panel administracyjny będzie umożliwiał zarządzanie wszystkimi encjami.
-* Logowanie i rejestracja dotyczą wyłącznie użytkowników panelu administracyjnego.
+* operacja DELETE realizowana jest jako dezaktywacja rekordu,
+* publiczny portal korzysta z danych zapisanych w bazie danych,
+* panel administracyjny umożliwia zarządzanie wszystkimi głównymi encjami systemu,
+* logowanie i rejestracja dotyczą wyłącznie użytkowników panelu administracyjnego.

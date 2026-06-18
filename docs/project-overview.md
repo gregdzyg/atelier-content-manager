@@ -2,22 +2,38 @@
 
 ## Opis projektu
 
-Atelier Content Manager jest aplikacją internetową stworzoną w frameworku Laravel.
+Atelier Content Manager jest systemem CMS przeznaczonym do zarządzania treściami publicznej strony internetowej salonu kosmetycznego.
 
-Celem projektu jest stworzenie systemu umożliwiającego właścicielowi salonu kosmetycznego samodzielne zarządzanie treściami prezentowanymi na stronie internetowej.
+System umożliwia właścicielowi salonu samodzielne zarządzanie zawartością witryny bez konieczności modyfikowania kodu aplikacji.
 
-System będzie składał się z:
+Projekt został wykonany w technologii Laravel z wykorzystaniem wzorca MVC oraz relacyjnej bazy danych.
 
-- publicznej części serwisu dostępnej dla klientów,
-- panelu administracyjnego dostępnego po zalogowaniu.
+System składa się z dwóch głównych części:
 
-Administrator będzie mógł zarządzać:
+### Portal publiczny
 
-- pracownikami,
-- kategoriami usług,
-- usługami,
-- galerią,
-- aktualnościami,
-- danymi kontaktowymi.
+Przeznaczony dla klientów salonu.
 
-Projekt realizowany jest w ramach przedmiotu Programowanie Zaawansowanych Serwisów Internetowych.
+Umożliwia przeglądanie:
+
+* oferty usług,
+* galerii realizacji,
+* aktualności,
+* danych kontaktowych,
+* podstawowych informacji o salonie.
+
+### Panel administracyjny
+
+Przeznaczony dla administratora.
+
+Umożliwia:
+
+* zarządzanie pracownikami,
+* zarządzanie kategoriami usług,
+* zarządzanie usługami,
+* przypisywanie usług do pracowników,
+* zarządzanie galerią,
+* zarządzanie aktualnościami,
+* zarządzanie danymi kontaktowymi.
+
+Dostęp do panelu administracyjnego wymaga zalogowania.
