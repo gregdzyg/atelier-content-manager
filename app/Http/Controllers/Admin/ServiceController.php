@@ -3,8 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Service;
-use App\Models\ServiceCategory;
+use App\Services\Admin\ServiceService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -29,23 +28,14 @@ class ServiceController extends Controller
         'home_service_extra_price.min' => 'Dopłata za usługę domową nie może być ujemna.',
     ];
 
+    public function __construct(private ServiceService $serviceService)
+    {
+    }
+
     public function index(Request $request)
     {
         $search = $request->query('search');
-
-        $query = Service::with('category')->where('is_active', true);
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%$search%")
-                    ->orWhere('description', 'like', "%$search%")
-                    ->orWhereHas('category', function ($categoryQuery) use ($search) {
-                        $categoryQuery->where('name', 'like', "%$search%");
-                    });
-            });
-        }
-
-        $services = $query->orderBy('name')->get();
+        $services = $this->serviceService->getWithSearch($search);
 
         return view('admin.services.index', [
             'services' => $services,
@@ -55,7 +45,7 @@ class ServiceController extends Controller
 
     public function details(int $id)
     {
-        $service = Service::with(['category', 'employees'])->findOrFail($id);
+        $service = $this->serviceService->getDetailsById($id);
 
         return view('admin.services.details', [
             'service' => $service,
@@ -64,10 +54,7 @@ class ServiceController extends Controller
 
     public function create()
     {
-        $serviceCategories = ServiceCategory::where('is_active', true)
-            ->orderBy('display_order')
-            ->orderBy('name')
-            ->get();
+        $serviceCategories = $this->serviceService->activeServiceCategories();
 
         return view('admin.services.create', [
             'serviceCategories' => $serviceCategories,
@@ -96,7 +83,7 @@ class ServiceController extends Controller
             $validated['home_service_extra_price'] = null;
         }
 
-        $service = Service::create($validated);
+        $service = $this->serviceService->create($validated);
 
         return redirect()
             ->route('admin.services.details', ['id' => $service->id])
@@ -105,12 +92,10 @@ class ServiceController extends Controller
 
     public function edit(int $id)
     {
-        $service = Service::findOrFail($id);
-        $serviceCategories = ServiceCategory::where('is_active', true)
-            ->orWhere('id', $service->service_category_id)
-            ->orderBy('display_order')
-            ->orderBy('name')
-            ->get();
+        $service = $this->serviceService->getById($id);
+        $serviceCategories = $this->serviceService->activeServiceCategories(
+            $service->service_category_id
+        );
 
         return view('admin.services.edit', [
             'service' => $service,
@@ -120,7 +105,7 @@ class ServiceController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $service = Service::findOrFail($id);
+        $service = $this->serviceService->getById($id);
 
         $validated = $request->validate([
             'service_category_id' => 'required|exists:service_categories,id',
@@ -142,7 +127,7 @@ class ServiceController extends Controller
             $validated['home_service_extra_price'] = null;
         }
 
-        $service->update($validated);
+        $service = $this->serviceService->update($id, $validated);
 
         return redirect()
             ->route('admin.services.details', ['id' => $service->id])
@@ -151,11 +136,7 @@ class ServiceController extends Controller
 
     public function deactivate(int $id)
     {
-        $service = Service::findOrFail($id);
-
-        $service->update([
-            'is_active' => false,
-        ]);
+        $this->serviceService->deactivate($id);
 
         return redirect()
             ->route('admin.services.index')

@@ -2,14 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
+use App\Services\Auth\AuthService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
-
     private array $messages = [
             'name.required' => 'Imię i nazwisko jest wymagane.',
             'email.required' => 'Adres e-mail jest wymagany.',
@@ -21,6 +19,10 @@ class AuthController extends Controller
             'admin_code.required' => 'Kod administratora jest wymagany.',
             'admin_code.in' => 'Kod administratora jest nieprawidłowy.',
         ];
+
+    public function __construct(private AuthService $authService)
+    {
+    }
 
     public function showRegisterForm()
     {
@@ -39,13 +41,7 @@ class AuthController extends Controller
             ],
         ], $this->messages);
 
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'],
-        ]);
-
-        Auth::login($user);
+        $this->authService->register($validated);
 
         return redirect()
             ->route('admin.dashboard')
@@ -64,9 +60,7 @@ class AuthController extends Controller
             'password' => 'required|string',
         ], $this->messages);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-
+        if ($this->authService->login($credentials, $request)) {
             return redirect()->intended(route('admin.dashboard'));
         }
 
@@ -77,10 +71,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $this->authService->logout($request);
 
         return redirect()->route('login')->with('success', 'Zostałeś wylogowany.');
     }

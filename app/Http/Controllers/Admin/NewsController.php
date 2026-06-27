@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\News;
+use App\Services\Admin\NewsService;
 use Illuminate\Http\Request;
 
 class NewsController extends Controller
@@ -18,20 +18,14 @@ class NewsController extends Controller
         'content.string' => 'Treść aktualności musi być tekstem.',
     ];
 
+    public function __construct(private NewsService $newsService)
+    {
+    }
+
     public function index(Request $request)
     {
         $search = $request->query('search');
-
-        $query = News::where('is_active', true);
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%$search%")
-                    ->orWhere('content', 'like', "%$search%");
-            });
-        }
-
-        $news = $query->orderByDesc('created_at')->get();
+        $news = $this->newsService->getWithSearch($search);
 
         return view('admin.news.index', [
             'news' => $news,
@@ -41,7 +35,7 @@ class NewsController extends Controller
 
     public function details(int $id)
     {
-        $newsItem = News::findOrFail($id);
+        $newsItem = $this->newsService->getById($id);
 
         return view('admin.news.details', [
             'newsItem' => $newsItem,
@@ -63,7 +57,7 @@ class NewsController extends Controller
 
         $validated['is_published'] = $request->boolean('is_published');
 
-        $newsItem = News::create($validated);
+        $newsItem = $this->newsService->create($validated);
 
         return redirect()
             ->route('admin.news.details', ['id' => $newsItem->id])
@@ -72,7 +66,7 @@ class NewsController extends Controller
 
     public function edit(int $id)
     {
-        $newsItem = News::findOrFail($id);
+        $newsItem = $this->newsService->getById($id);
 
         return view('admin.news.edit', [
             'newsItem' => $newsItem,
@@ -81,7 +75,7 @@ class NewsController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $newsItem = News::findOrFail($id);
+        $newsItem = $this->newsService->getById($id);
 
         $validated = $request->validate([
             'image_path' => 'nullable|string|max:255',
@@ -91,7 +85,7 @@ class NewsController extends Controller
 
         $validated['is_published'] = $request->boolean('is_published');
 
-        $newsItem->update($validated);
+        $newsItem = $this->newsService->update($id, $validated);
 
         return redirect()
             ->route('admin.news.details', ['id' => $newsItem->id])
@@ -100,11 +94,7 @@ class NewsController extends Controller
 
     public function deactivate(int $id)
     {
-        $newsItem = News::findOrFail($id);
-
-        $newsItem->update([
-            'is_active' => false,
-        ]);
+        $this->newsService->deactivate($id);
 
         return redirect()
             ->route('admin.news.index')

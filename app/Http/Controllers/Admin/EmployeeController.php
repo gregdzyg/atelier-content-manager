@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Employee;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Services\Admin\EmployeeService;
 
 class EmployeeController extends Controller
 {
@@ -39,21 +39,14 @@ class EmployeeController extends Controller
         'image_path.max' => 'Ścieżka do zdjęcia może mieć maksymalnie 255 znaków.',
     ];
 
+    public function __construct(private EmployeeService $employeeService)
+    {
+    }
+
     public function index(Request $request)
     {
-        $search = $request->query('search');
-
-        $query = Employee::where('is_active', true);
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('first_name', 'like', "%$search%")
-                    ->orWhere('last_name', 'like', "%$search%")
-                    ->orWhere('email', 'like', "%$search%");
-            });
-        }
-
-        $employees = $query->orderBy('last_name')->get();
+        $search = $request->input('search');
+        $employees = $this->employeeService->getWithSearch($search);
 
         return view('admin.employees.index', [
             'employees' => $employees,
@@ -63,7 +56,7 @@ class EmployeeController extends Controller
 
     public function details(int $id)
     {
-        $employee = Employee::with('employeeServices.service')->findOrFail($id);
+        $employee = $this->employeeService->getDetailsById($id);
 
         return view('admin.employees.details', [
             'employee' => $employee,
@@ -92,7 +85,7 @@ class EmployeeController extends Controller
             'image_path' => 'nullable|string|max:255',
         ], $this->messages);
 
-        $employee = Employee::create($validated);
+        $employee = $this->employeeService->create($validated);
 
         return redirect()
             ->route('admin.employees.details', ['id' => $employee->id])
@@ -101,7 +94,7 @@ class EmployeeController extends Controller
 
     public function edit(int $id)
     {
-        $employee = Employee::findOrFail($id);
+        $employee = $this->employeeService->getById($id);
 
         return view('admin.employees.edit', [
             'employee' => $employee,
@@ -110,7 +103,6 @@ class EmployeeController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $employee = Employee::findOrFail($id);
 
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
@@ -119,7 +111,7 @@ class EmployeeController extends Controller
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('employees')->ignore($employee->id),
+                Rule::unique('employees')->ignore($id),
             ],
             'phone_number' => 'required|string|max:20',
             'position' => 'required|string|max:255',
@@ -127,7 +119,7 @@ class EmployeeController extends Controller
             'image_path' => 'nullable|string|max:255',
         ], $this->messages);
 
-        $employee->update($validated);
+        $employee = $this->employeeService->update($id, $validated);
 
         return redirect()
             ->route('admin.employees.details', ['id' => $employee->id])
@@ -136,11 +128,7 @@ class EmployeeController extends Controller
 
     public function deactivate(int $id)
     {
-        $employee = Employee::findOrFail($id);
-
-        $employee->update([
-            'is_active' => false,
-        ]);
+        $this->employeeService->deactivate($id);
 
         return redirect()
             ->route('admin.employees.index')

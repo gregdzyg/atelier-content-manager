@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\ServiceCategory;
+use App\Services\Admin\ServiceCategoryService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -20,23 +20,14 @@ class ServiceCategoryController extends Controller
         'display_order.min' => 'Kolejność wyświetlania nie może być ujemna.',
     ];
 
+    public function __construct(private ServiceCategoryService $serviceCategoryService)
+    {
+    }
+
     public function index(Request $request)
     {
         $search = $request->query('search');
-
-        $query = ServiceCategory::where('is_active', true);
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%$search%")
-                    ->orWhere('description', 'like', "%$search%");
-            });
-        }
-
-        $serviceCategories = $query
-            ->orderBy('display_order')
-            ->orderBy('name')
-            ->get();
+        $serviceCategories = $this->serviceCategoryService->getWithSearch($search);
 
         return view('admin.service-categories.index', [
             'serviceCategories' => $serviceCategories,
@@ -46,7 +37,7 @@ class ServiceCategoryController extends Controller
 
     public function details(int $id)
     {
-        $serviceCategory = ServiceCategory::with('services')->findOrFail($id);
+        $serviceCategory = $this->serviceCategoryService->getDetailsById($id);
 
         return view('admin.service-categories.details', [
             'serviceCategory' => $serviceCategory,
@@ -73,7 +64,7 @@ class ServiceCategoryController extends Controller
 
         $validated['display_order'] = $validated['display_order'] ?? 0;
 
-        $serviceCategory = ServiceCategory::create($validated);
+        $serviceCategory = $this->serviceCategoryService->create($validated);
 
         return redirect()
             ->route('admin.service-categories.details', ['id' => $serviceCategory->id])
@@ -82,7 +73,7 @@ class ServiceCategoryController extends Controller
 
     public function edit(int $id)
     {
-        $serviceCategory = ServiceCategory::findOrFail($id);
+        $serviceCategory = $this->serviceCategoryService->getById($id);
 
         return view('admin.service-categories.edit', [
             'serviceCategory' => $serviceCategory,
@@ -91,7 +82,7 @@ class ServiceCategoryController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $serviceCategory = ServiceCategory::findOrFail($id);
+        $serviceCategory = $this->serviceCategoryService->getById($id);
 
         $validated = $request->validate([
             'name' => [
@@ -106,7 +97,7 @@ class ServiceCategoryController extends Controller
 
         $validated['display_order'] = $validated['display_order'] ?? 0;
 
-        $serviceCategory->update($validated);
+        $serviceCategory = $this->serviceCategoryService->update($id, $validated);
 
         return redirect()
             ->route('admin.service-categories.details', ['id' => $serviceCategory->id])
@@ -115,11 +106,7 @@ class ServiceCategoryController extends Controller
 
     public function deactivate(int $id)
     {
-        $serviceCategory = ServiceCategory::findOrFail($id);
-
-        $serviceCategory->update([
-            'is_active' => false,
-        ]);
+        $this->serviceCategoryService->deactivate($id);
 
         return redirect()
             ->route('admin.service-categories.index')

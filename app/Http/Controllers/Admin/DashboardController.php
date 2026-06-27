@@ -3,25 +3,23 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Employee;
-use App\Models\GalleryItem;
-use App\Models\News;
-use App\Models\Service;
+use App\Services\Admin\DashboardService;
 
 class DashboardController extends Controller
 {
+    public function __construct(private DashboardService $dashboardService)
+    {
+    }
+
     public function index()
     {
-        $activeEmployeesCount = Employee::where('is_active', true)->count();
-        $activeServicesCount = Service::where('is_active', true)->count();
-        $activeGalleryItemsCount = GalleryItem::where('is_active', true)->count();
-        $activeNewsCount = News::where('is_active', true)->count();
+        $counts = $this->dashboardService->getActiveCounts();
 
         return view('admin.dashboard', [
-            'activeEmployeesCount' => $activeEmployeesCount,
-            'activeServicesCount' => $activeServicesCount,
-            'activeGalleryItemsCount' => $activeGalleryItemsCount,
-            'activeNewsCount' => $activeNewsCount,
+            'activeEmployeesCount' => $counts['activeEmployeesCount'],
+            'activeServicesCount' => $counts['activeServicesCount'],
+            'activeGalleryItemsCount' => $counts['activeGalleryItemsCount'],
+            'activeNewsCount' => $counts['activeNewsCount'],
         ]);
     }
 }

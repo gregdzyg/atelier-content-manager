@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\GalleryItem;
+use App\Services\Admin\GalleryItemService;
 use Illuminate\Http\Request;
 
 class GalleryItemController extends Controller
@@ -19,24 +19,14 @@ class GalleryItemController extends Controller
         'display_order.min' => 'Kolejność wyświetlania nie może być ujemna.',
     ];
 
+    public function __construct(private GalleryItemService $galleryItemService)
+    {
+    }
+
     public function index(Request $request)
     {
         $search = $request->query('search');
-
-        $query = GalleryItem::where('is_active', true);
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%$search%")
-                    ->orWhere('description', 'like', "%$search%")
-                    ->orWhere('image_path', 'like', "%$search%");
-            });
-        }
-
-        $galleryItems = $query
-            ->orderBy('display_order')
-            ->orderBy('title')
-            ->get();
+        $galleryItems = $this->galleryItemService->getWithSearch($search);
 
         return view('admin.gallery-items.index', [
             'galleryItems' => $galleryItems,
@@ -46,7 +36,7 @@ class GalleryItemController extends Controller
 
     public function details(int $id)
     {
-        $galleryItem = GalleryItem::findOrFail($id);
+        $galleryItem = $this->galleryItemService->getById($id);
 
         return view('admin.gallery-items.details', [
             'galleryItem' => $galleryItem,
@@ -69,7 +59,7 @@ class GalleryItemController extends Controller
 
         $validated['display_order'] = $validated['display_order'] ?? 0;
 
-        $galleryItem = GalleryItem::create($validated);
+        $galleryItem = $this->galleryItemService->create($validated);
 
         return redirect()
             ->route('admin.gallery-items.details', ['id' => $galleryItem->id])
@@ -78,7 +68,7 @@ class GalleryItemController extends Controller
 
     public function edit(int $id)
     {
-        $galleryItem = GalleryItem::findOrFail($id);
+        $galleryItem = $this->galleryItemService->getById($id);
 
         return view('admin.gallery-items.edit', [
             'galleryItem' => $galleryItem,
@@ -87,7 +77,7 @@ class GalleryItemController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $galleryItem = GalleryItem::findOrFail($id);
+        $galleryItem = $this->galleryItemService->getById($id);
 
         $validated = $request->validate([
             'title' => 'nullable|string|max:255',
@@ -98,7 +88,7 @@ class GalleryItemController extends Controller
 
         $validated['display_order'] = $validated['display_order'] ?? 0;
 
-        $galleryItem->update($validated);
+        $galleryItem = $this->galleryItemService->update($id, $validated);
 
         return redirect()
             ->route('admin.gallery-items.details', ['id' => $galleryItem->id])
@@ -107,11 +97,7 @@ class GalleryItemController extends Controller
 
     public function deactivate(int $id)
     {
-        $galleryItem = GalleryItem::findOrFail($id);
-
-        $galleryItem->update([
-            'is_active' => false,
-        ]);
+        $this->galleryItemService->deactivate($id);
 
         return redirect()
             ->route('admin.gallery-items.index')

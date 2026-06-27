@@ -3,11 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Employee;
-use App\Models\EmployeeService;
-use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Services\Admin\EmployeeAssignmentService;
 
 class EmployeeServiceController extends Controller
 {
@@ -20,39 +18,15 @@ class EmployeeServiceController extends Controller
         'notes.string' => 'Notatki muszą być tekstem.',
     ];
 
+    public function __construct(private EmployeeAssignmentService $employeeAssignmentService)
+    {
+    }
+
+
     public function index(Request $request)
     {
         $search = $request->query('search');
-
-        $query = EmployeeService::with(['employee', 'service'])
-            ->where('employee_services.is_active', true)
-            ->whereHas('employee', function ($q) {
-                 $q->where('is_active', true);
-            })
-            ->whereHas('service', function ($q) {
-                $q->where('is_active', true);
-         });
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('notes', 'like', "%$search%")
-                    ->orWhereHas('employee', function ($employeeQuery) use ($search) {
-                        $employeeQuery->where('first_name', 'like', "%$search%")
-                            ->orWhere('last_name', 'like', "%$search%")
-                            ->orWhere('email', 'like', "%$search%");
-                    })
-                    ->orWhereHas('service', function ($serviceQuery) use ($search) {
-                        $serviceQuery->where('name', 'like', "%$search%");
-                    });
-            });
-        }
-
-        $employeeServices = $query
-            ->join('employees', 'employee_services.employee_id', '=', 'employees.id')
-            ->select('employee_services.*')
-            ->orderBy('employees.last_name')
-            ->orderBy('employees.first_name')
-            ->get();
+        $employeeServices = $this->employeeAssignmentService->getWithSearch($search);
 
         return view('admin.employee-services.index', [
             'employeeServices' => $employeeServices,
@@ -62,7 +36,7 @@ class EmployeeServiceController extends Controller
 
     public function details(int $id)
     {
-        $employeeService = EmployeeService::with(['employee', 'service'])->findOrFail($id);
+        $employeeService = $this->employeeAssignmentService->getDetailsById($id);
 
         return view('admin.employee-services.details', [
             'employeeService' => $employeeService,
@@ -74,8 +48,8 @@ class EmployeeServiceController extends Controller
         $selectedEmployeeId = $request->query('employee_id');
 
         return view('admin.employee-services.create', [
-            'employees' => $this->activeEmployees($selectedEmployeeId),
-            'services' => $this->activeServices(),
+            'employees' => $this->employeeAssignmentService->activeEmployees($selectedEmployeeId),
+            'services' => $this->employeeAssignmentService->activeServices(),
             'selectedEmployeeId' => $selectedEmployeeId,
         ]);
     }
@@ -94,7 +68,7 @@ class EmployeeServiceController extends Controller
             'notes' => 'nullable|string',
         ], $this->messages);
 
-        $employeeService = EmployeeService::create($validated);
+        $employeeService = $this->employeeAssignmentService->create($validated);
 
         return redirect()
             ->route('admin.employee-services.details', ['id' => $employeeService->id])
@@ -103,18 +77,17 @@ class EmployeeServiceController extends Controller
 
     public function edit(int $id)
     {
-        $employeeService = EmployeeService::findOrFail($id);
+        $employeeService = $this->employeeAssignmentService->getById($id);
 
         return view('admin.employee-services.edit', [
             'employeeService' => $employeeService,
-            'employees' => $this->activeEmployees($employeeService->employee_id),
-            'services' => $this->activeServices($employeeService->service_id),
+            'employees' => $this->employeeAssignmentService->activeEmployees($employeeService->employee_id),
+            'services' => $this->employeeAssignmentService->activeServices($employeeService->service_id),
         ]);
     }
 
     public function update(Request $request, int $id)
     {
-        $employeeService = EmployeeService::findOrFail($id);
 
         $validated = $request->validate([
             'employee_id' => 'required|exists:employees,id',
@@ -125,12 +98,13 @@ class EmployeeServiceController extends Controller
                     ->where(function ($query) use ($request) {
                         return $query->where('employee_id', $request->input('employee_id'));
                     })
-                    ->ignore($employeeService->id),
+                    ->ignore($id),
             ],
             'notes' => 'nullable|string',
         ], $this->messages);
 
-        $employeeService->update($validated);
+        $employeeService = $this->employeeAssignmentService->update($id, $validated);
+
 
         return redirect()
             ->route('admin.employee-services.details', ['id' => $employeeService->id])
@@ -139,7 +113,7 @@ class EmployeeServiceController extends Controller
 
     public function deactivate(int $id)
     {
-        $employeeService = EmployeeService::findOrFail($id);
+        $employeeService = $this->employeeAssignmentService->getById($id);
 
         $employeeService->update([
             'is_active' => false,
@@ -150,24 +124,5 @@ class EmployeeServiceController extends Controller
             ->with('success', 'Przypisanie usługi zostało dezaktywowane.');
     }
 
-    private function activeEmployees(?int $selectedEmployeeId = null)
-    {
-        return Employee::where('is_active', true)
-            ->when($selectedEmployeeId, function ($query) use ($selectedEmployeeId) {
-                $query->orWhere('id', $selectedEmployeeId);
-            })
-            ->orderBy('last_name')
-            ->orderBy('first_name')
-            ->get();
-    }
 
-    private function activeServices(?int $selectedServiceId = null)
-    {
-        return Service::where('is_active', true)
-            ->when($selectedServiceId, function ($query) use ($selectedServiceId) {
-                $query->orWhere('id', $selectedServiceId);
-            })
-            ->orderBy('name')
-            ->get();
-    }
 }

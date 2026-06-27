@@ -1,9 +1,8 @@
 <?php
 
 namespace App\Http\Controllers\Admin;
-
+use App\Services\Admin\ContactDetailService;
 use App\Http\Controllers\Controller;
-use App\Models\ContactDetail;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -32,21 +31,17 @@ class ContactDetailController extends Controller
         'opening_hours.string' => 'Godziny otwarcia muszą być tekstem.',
     ];
 
+
+
+    public function __construct( private ContactDetailService $contactDetailService)
+    {
+    }
+
+
     public function index(Request $request)
     {
-        $search = $request->query('search');
-
-        $query = ContactDetail::where('is_active', true);
-
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('phone', 'like', "%$search%")
-                    ->orWhere('email', 'like', "%$search%")
-                    ->orWhere('address', 'like', "%$search%");
-            });
-        }
-
-        $contactDetails = $query->orderBy('email')->get();
+        $search = $request->input('search');
+        $contactDetails = $this->contactDetailService->getWithSearch($search);
 
         return view('admin.contact-details.index', [
             'contactDetails' => $contactDetails,
@@ -56,7 +51,7 @@ class ContactDetailController extends Controller
 
     public function details(int $id)
     {
-        $contactDetail = ContactDetail::findOrFail($id);
+        $contactDetail = $this->contactDetailService->getById($id);
 
         return view('admin.contact-details.details', [
             'contactDetail' => $contactDetail,
@@ -86,7 +81,7 @@ class ContactDetailController extends Controller
             'opening_hours' => 'required|string',
         ], $this->messages);
 
-        $contactDetail = ContactDetail::create($validated);
+        $contactDetail = $this->contactDetailService->create($validated);
 
         return redirect()
             ->route('admin.contact-details.details', ['id' => $contactDetail->id])
@@ -95,7 +90,7 @@ class ContactDetailController extends Controller
 
     public function edit(int $id)
     {
-        $contactDetail = ContactDetail::findOrFail($id);
+        $contactDetail = $this->contactDetailService->getById($id);
 
         return view('admin.contact-details.edit', [
             'contactDetail' => $contactDetail,
@@ -104,7 +99,6 @@ class ContactDetailController extends Controller
 
     public function update(Request $request, int $id)
     {
-        $contactDetail = ContactDetail::findOrFail($id);
 
         $validated = $request->validate([
             'phone' => 'required|string|max:255',
@@ -112,7 +106,7 @@ class ContactDetailController extends Controller
                 'required',
                 'email',
                 'max:255',
-                Rule::unique('contact_details')->ignore($contactDetail->id),
+                Rule::unique('contact_details')->ignore($id),
             ],
             'address' => 'required|string|max:255',
             'instagram_url' => 'nullable|url|max:255',
@@ -122,7 +116,7 @@ class ContactDetailController extends Controller
             'opening_hours' => 'required|string',
         ], $this->messages);
 
-        $contactDetail->update($validated);
+        $contactDetail = $this->contactDetailService->update($id, $validated);
 
         return redirect()
             ->route('admin.contact-details.details', ['id' => $contactDetail->id])
@@ -131,11 +125,7 @@ class ContactDetailController extends Controller
 
     public function deactivate(int $id)
     {
-        $contactDetail = ContactDetail::findOrFail($id);
-
-        $contactDetail->update([
-            'is_active' => false,
-        ]);
+        $this->contactDetailService->deactivate($id);
 
         return redirect()
             ->route('admin.contact-details.index')
